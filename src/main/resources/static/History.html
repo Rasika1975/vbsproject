@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>History - Virtual Banking System</title>
+    <style>
+        :root {
+            --primary: #6739B7;
+            --primary-gradient: linear-gradient(135deg, #6739B7 0%, #9A7EC9 100%);
+            --secondary-yellow: #E5C453;
+            --secondary-orange: #E57255;
+            --secondary-blue: #46BDDF;
+            --bg: #121212;
+            --card-bg: #1A1A1A;
+            --text-primary: #FCFCFC;
+            --text-secondary: #F5F5F5;
+            --success: #52D273;
+            --danger: #E95065;
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Uni Neue', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(103, 57, 183, 0.15), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(70, 189, 223, 0.15), transparent 25%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text-secondary);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
+            background: rgba(26, 26, 26, 0.7);
+            border-radius: 24px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+        }
+
+        .header {
+            background: var(--primary-gradient);
+            padding: 30px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .btn-header {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            backdrop-filter: blur(4px);
+        }
+
+        .btn-header:hover {
+            background: white;
+            color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(103, 57, 183, 0.4);
+        }
+
+        .content {
+            padding: 40px 30px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 20px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: transparent;
+        }
+
+        .history-table thead {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .history-table th {
+            padding: 16px 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+        }
+
+        .history-table tbody tr {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.2s ease;
+            background: transparent;
+        }
+
+        .history-table tbody tr:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .history-table td {
+            padding: 14px 15px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .history-table td:first-child {
+            font-weight: 600;
+            color: #9A7EC9;
+            width: 60px;
+        }
+
+        .history-table td:nth-child(2) {
+            color: var(--text-primary);
+            word-break: break-word;
+        }
+
+        .date {
+            color: var(--text-secondary);
+            opacity: 0.7;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .history-empty {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+            font-size: 16px;
+            opacity: 0.6;
+        }
+
+        .history-empty::before {
+            content: '📋';
+            display: block;
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .history-table th,
+            .history-table td {
+                padding: 10px;
+                font-size: 12px;
+            }
+
+            .content {
+                padding: 20px 15px;
+            }
+
+            .table-wrapper {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>History</h1>
+        <div>
+            <button class="btn-header" onclick="goBackToAdmin()">← Back</button>
+        </div>
+    </div>
+    <div class="content">
+        <div id="historyMessage" class="history-empty" style="display:none"></div>
+        <div class="table-wrapper">
+            <table class="history-table" id="historyTable">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Description</th>
+                    <th>Date</th>
+                </tr>
+                </thead>
+                <tbody id="historyBody">
+                <tr>
+                    <td colspan="3" class="history-empty">Loading history...</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_URL = 'http://localhost:8081';
+    let userId = null;
+
+    function getUserIdFromURL() {
+        const params = new URLSearchParams(window.location.search);
+        const urlUserId = params.get('id');
+        const storedUserId = localStorage.getItem('userId');
+        userId = storedUserId || urlUserId;
+    }
+
+    function goBackToAdmin() {
+        const params = new URLSearchParams();
+        if (userId) params.set('id', userId);
+        params.set('role', 'admin');
+        window.location.href = `admin.html?${params.toString()}`;
+    }
+
+    async function loadHistories() {
+        try {
+            const res = await fetch(`${API_URL}/histories`);
+            if (!res.ok) throw new Error('Failed to load histories');
+            const histories = await res.json();
+            renderHistories(histories);
+        } catch (err) {
+            console.error(err);
+            const body = document.getElementById('historyBody');
+            body.innerHTML = `<tr><td colspan="3" class="history-empty">Unable to load history. Ensure backend is running.</td></tr>`;
+        }
+    }
+
+    function renderHistories(list) {
+        const body = document.getElementById('historyBody');
+        if (!list || list.length === 0) {
+            body.innerHTML = `<tr><td colspan="3" class="history-empty">No history records found.</td></tr>`;
+            return;
+        }
+
+        body.innerHTML = list.map(h => `
+            <tr>
+                <td>#${h.id}</td>
+                <td>${escapeHtml(h.description)}</td>
+                <td class="date">${formatDate(h.date)}</td>
+            </tr>
+        `).join('');
+    }
+
+    function formatDate(d) {
+        if (!d) return '';
+        const dt = new Date(d);
+        if (isNaN(dt)) return d;
+        return dt.toLocaleString();
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>"']/g, function(c) {
+            return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c];
+        });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        getUserIdFromURL();
+        loadHistories();
+    });
+</script>
+</body>
+</html>
